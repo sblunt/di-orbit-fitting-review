@@ -1,0 +1,10 @@
+[project]
+name = "di-orbit-fitting-review"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = "==3.11.15"
+dependencies = [
+    "orbitize>=3.4.0",
+    "rebound<5.0.0"
+]
