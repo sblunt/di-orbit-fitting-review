@@ -1,8 +1,3 @@
-# create a system object that tracks perturbations
-# plot the epicycle orbit of the star
-# plot the orbit of the star due to pl 1 & pl 2
-# plot the orbits of both companions (use system.compute_all_orbits, but check it should be the same as orbit around barycenter)
-
 import os
 
 import matplotlib.pyplot as plt
@@ -120,19 +115,19 @@ fig, ax = plt.subplots(figsize=(9, 5))
 ax.set_aspect("equal")
 
 objects = [
-    ("star", ra_2body[:, 0, :], dec_2body[:, 0, :], "Blues"),
-    (
-        "outer",
-        ra_2body[:, 1, :] + ra_2body[:, 0, :],
-        dec_2body[:, 1, :] + dec_2body[:, 0, :],
-        "Oranges",
-    ),  # orbitize returns motion relative to star; add back in motion of star
+    ("star", ra_2body[:, 0, :], dec_2body[:, 0, :], "RdPu"),
     (
         "inner",
         ra_2body[:, 2, :] + ra_2body[:, 0, :],
         dec_2body[:, 2, :] + dec_2body[:, 0, :],
-        "Greens",
+        "Oranges",
     ),
+    (
+        "outer",
+        ra_2body[:, 1, :] + ra_2body[:, 0, :],
+        dec_2body[:, 1, :] + dec_2body[:, 0, :],
+        "Blues",
+    ),  # orbitize returns motion relative to star; add back in motion of star
 ]
 
 # reserve room on the right for the colorbars, then place them as explicit
