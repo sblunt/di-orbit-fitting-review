@@ -5,6 +5,6 @@ description = "Add your description here"
 readme = "README.md"
 dependencies = [
     "matplotlib>=3.11.1",
-    "orbitize>=3.4.0",
+    "orbitize>=4.0.0",
     "rebound<5.0.0",
 ]
