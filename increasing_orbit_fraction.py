@@ -17,7 +17,7 @@ script_dir = Path(__file__).resolve().parent
 
 np.random.seed(5)
 
-run_fits = True
+run_fits = False
 make_plots = True
 n_cpu = mp.cpu_count()
 
@@ -35,7 +35,7 @@ period_prior_min_yr = np.sqrt(sma_prior_min**3 / mtot)  # [yr]
 period_prior_max_yr = np.sqrt(sma_prior_max**3 / mtot)  # [yr]
 
 orbit_fracs = [1, 15, 100]
-indices_to_run = [0]
+indices_to_run = [0, 2]
 true_smas = np.zeros(len(orbit_fracs))
 markers = ["o", "^", "+"]
 colors = ["rebeccapurple", "grey", "hotpink"]
@@ -182,8 +182,8 @@ if __name__ == "__main__":
             ntemps = 20
             nwalkers = 1_000
             n_burn_steps = 10_000  # 10,000 is orbitize standard pre v4
-            nsteps = 50_000 * nwalkers  # 50,000 * nwalkers is orbitize standard pre v4
-            thin = 1
+            nsteps = 20_000 * nwalkers  # 50,000 * nwalkers is orbitize standard pre v4
+            thin = 10
             n_threads = mp.cpu_count()
 
             sma_prior = priors.LogUniformPrior(sma_prior_min, sma_prior_max)
@@ -200,23 +200,26 @@ if __name__ == "__main__":
                 period_prior_min_yr, period_prior_max_yr
             )
 
-            mySampler = sampler.MCMC(
-                sys,
-                num_temps=ntemps,
-                num_walkers=nwalkers,
-                num_threads=n_threads,  # OFTeI marginalizer is automatically constructed
-                # prev_result_filename=prev_result_filename,
-            )
-            assert type(mySampler.marginalizers[0]) == marginalizer.OFTeI_seppa
-
             if run_fits:
+                num_prevrun_steps = 16000
+                prev_result_filename = f"{script_dir}/interrupted_oftEi_mc_results_{orbit_frac}percent_coverage_{num_prevrun_steps}steps.hdf5"
+
+                mySampler = sampler.MCMC(
+                    sys,
+                    num_temps=ntemps,
+                    num_walkers=nwalkers,
+                    num_threads=n_threads,  # OFTeI marginalizer is automatically constructed
+                    prev_result_filename=prev_result_filename,
+                )
+                assert type(mySampler.marginalizers[0]) == marginalizer.OFTeI_seppa
+
                 output_filename = (
                     f"{script_dir}/oftEi_mc_results_{orbit_frac}percent_coverage.hdf5"
                 )
 
                 mySampler.run_sampler(
-                    nsteps,
-                    burn_steps=n_burn_steps,
+                    10,  # nsteps,
+                    burn_steps=0,  # n_burn_steps,
                     thin=thin,
                     periodic_save_freq=200,
                     output_filename=output_filename,
@@ -229,7 +232,7 @@ if __name__ == "__main__":
                 # load results
                 myResults = results.Results()
                 myResults.load_results(
-                    f"{script_dir}/oftEi_mc_results_{orbit_frac}percent_coverage_take2.hdf5"
+                    f"{script_dir}/oftEi_mc_results_{orbit_frac}percent_coverage.hdf5"
                 )
 
                 post2plot = copy.copy(myResults.post[:, :-2])
@@ -260,7 +263,7 @@ if __name__ == "__main__":
                     ],
                     plot_datapoints=False,
                     plot_density=False,
-                    bins=100,
+                    bins=30 if orbit_frac == 100 else 50,
                     levels=[0.5, 0.8],
                     smooth=True,
                     contour_kwargs={"alpha": [0.25, 0.5], "lw": (i + 1)},
